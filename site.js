@@ -308,3 +308,55 @@
     }
   });
 })();
+
+// Preview motion layer. The hero descent itself is started inline right after the hero markup
+// (so its first frame lands before first paint); this file handles everything below the fold.
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal-on-enter for the station rail and scanned photos. Content is visible without JS
+  // because .motion-ready is only set here.
+  var targets = document.querySelectorAll('.steps, [data-scan]');
+  if ('IntersectionObserver' in window && targets.length) {
+    document.documentElement.classList.add('motion-ready');
+    document.querySelectorAll('.steps').forEach(function (steps) {
+      Array.prototype.forEach.call(steps.children, function (step, i) { step.style.setProperty('--i', i); });
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        // Scan only once the lazy photo has arrived, so the reveal never plays over an empty tile.
+        var img = e.target.querySelector('img');
+        var go = function () { e.target.classList.add('is-in'); };
+        if (img && !img.complete) {
+          img.addEventListener('load', go, { once: true });
+          img.addEventListener('error', go, { once: true });
+          setTimeout(go, 2500); // slow network: never leave the cover over a photo
+        } else go();
+      });
+    }, { threshold: 0.15 });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+
+  // Pointer tilt on photo tiles (fine pointers only; CSS ignores it elsewhere).
+  if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.querySelectorAll('.tilt').forEach(function (el) {
+    var rect = null, raf = 0;
+    el.addEventListener('pointerenter', function () { rect = el.getBoundingClientRect(); el.classList.add('is-tilting'); });
+    el.addEventListener('pointermove', function (ev) {
+      if (!rect) return;
+      var x = (ev.clientX - rect.left) / rect.width - 0.5, y = (ev.clientY - rect.top) / rect.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        el.style.setProperty('--rx', (x * 7).toFixed(2) + 'deg');
+        el.style.setProperty('--ry', (-y * 7).toFixed(2) + 'deg');
+      });
+    });
+    el.addEventListener('pointerleave', function () {
+      rect = null; el.classList.remove('is-tilting');
+      el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+    });
+  });
+})();

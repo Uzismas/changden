@@ -410,3 +410,72 @@ h2 { margin: 0; color: var(--blue); font-size: clamp(1.9rem, 3.4vw, 2.9rem); lin
 .project-detail-toggle b::before, .project-detail-toggle b::after { content: ""; position: absolute; left: 2px; right: 2px; top: 10px; height: 2px; background: currentColor; transition: transform .3s var(--ease-out); }
 .project-detail-toggle b::after { transform: rotate(90deg); }
 .project-detail-toggle[aria-expanded="true"] b::after { transform: rotate(0deg); }
+
+/* Motion: "drone descent" hero, station rail, photo scan, pointer tilt. */
+
+/* Hero: the camera scene sits inside the frame so the frame edge stays square while the view pitches. */
+.compare { perspective: 1300px; perspective-origin: 50% 0%; }
+.compare-scene { position: absolute; inset: 0; transform-origin: 50% 100%; transform-style: preserve-3d; }
+
+/* Viewfinder HUD: only lives for the descent, then hands the frame to the seam and tags. */
+.compare-hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; color: var(--white); }
+.compare-hud svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.compare-hud .bracket { position: absolute; width: 34px; height: 34px; border: 0 solid rgba(255, 255, 255, .92); filter: drop-shadow(0 1px 1px rgba(4, 41, 77, .6)); transition: inset .7s cubic-bezier(.16, 1, .3, 1); }
+.compare-hud .tl { top: 9%; left: 9%; border-top-width: 2px; border-left-width: 2px; }
+.compare-hud .tr { top: 9%; right: 9%; border-top-width: 2px; border-right-width: 2px; }
+.compare-hud .bl { bottom: 9%; left: 9%; border-bottom-width: 2px; border-left-width: 2px; }
+.compare-hud .br { bottom: 9%; right: 9%; border-bottom-width: 2px; border-right-width: 2px; }
+.compare-hud.is-locked .tl { top: 18%; left: 28%; }
+.compare-hud.is-locked .tr { top: 18%; right: 28%; }
+.compare-hud.is-locked .bl { bottom: 18%; left: 28%; }
+.compare-hud.is-locked .br { bottom: 18%; right: 28%; }
+.compare-hud .cross { stroke: rgba(255, 255, 255, .85); stroke-width: 1.5; }
+.compare-hud .readout { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); padding: 4px 10px; border-radius: 6px; background: rgba(4, 41, 77, .78); font-family: var(--display); font-weight: 600; font-size: .9375rem; letter-spacing: .02em; white-space: nowrap; }
+
+/* While the camera descends, seam controls wait; JS removes the class. Default (no JS) = visible. */
+.compare.is-descending .compare-handle,
+.compare.is-descending .compare-tag,
+.compare.is-descending .compare-caption { opacity: 0; }
+.compare-handle, .compare-tag, .compare-caption { transition: opacity .45s cubic-bezier(.16, 1, .3, 1); }
+
+/* Leaving the roof: as the hero scrolls away the camera pitches back and climbs. */
+@supports (animation-timeline: view()) {
+  .compare-scene { animation: pull-away linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  @keyframes pull-away { to { rotate: x 16deg; scale: 1.14; filter: saturate(.85) brightness(.9); } }
+}
+
+/* Work stations: the blue rail is surveyed out station by station. */
+.motion-ready .steps .step:not(:last-child)::after { transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i, 0) * 140ms + 120ms); }
+.motion-ready .steps .step::before { transform: scale(.55); opacity: .25; transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out; transition-delay: calc(var(--i, 0) * 140ms); }
+.motion-ready .steps .step h3, .motion-ready .steps .step p { opacity: .2; transition: opacity .4s ease-out; transition-delay: calc(var(--i, 0) * 140ms + 60ms); }
+.motion-ready .steps.is-in .step:not(:last-child)::after { transform: none; }
+.motion-ready .steps.is-in .step::before { transform: none; opacity: 1; }
+.motion-ready .steps.is-in .step h3, .motion-ready .steps.is-in .step p { opacity: 1; }
+@media (max-width: 960px) {
+  .motion-ready .steps .step:not(:last-child)::after { transform: scaleY(0); transform-origin: 50% 0; }
+}
+
+/* Drone scan: a photo resolves top-down under a passing scan line the first time it enters view. */
+/* The img itself is never clipped: a fully clipped lazy img is never fetched by the browser.
+   A cover layer above it shrinks away instead. */
+.motion-ready [data-scan] { position: relative; overflow: hidden; }
+.motion-ready [data-scan]::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--line); transform-origin: 50% 100%; transition: transform .9s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+.motion-ready [data-scan]::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 2px; background: var(--white); box-shadow: 0 0 0 1px rgba(4, 41, 77, .25), 0 6px 18px rgba(4, 41, 77, .35); opacity: 0; pointer-events: none; }
+.motion-ready [data-scan].is-in::before { transform: scaleY(0); }
+.motion-ready [data-scan].is-in::after { animation: scan-line .9s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes scan-line { 0% { top: 0; opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* Photo tiles answer the pointer with a slight 3D pitch, as if the drone banked toward them. */
+@media (hover: hover) and (pointer: fine) {
+  .tilt { transform: perspective(900px) rotateX(var(--ry, 0deg)) rotateY(var(--rx, 0deg)); transition: transform .35s cubic-bezier(.16, 1, .3, 1); }
+  .tilt.is-tilting { transition-duration: .08s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-scene { animation: none; }
+  .compare-hud { display: none; }
+  .motion-ready .steps .step:not(:last-child)::after, .motion-ready .steps .step::before { transform: none; }
+  .motion-ready [data-scan]::before { display: none; }
+  .motion-ready [data-scan]::after { display: none; }
+  .tilt { transform: none; }
+}
