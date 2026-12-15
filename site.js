@@ -14,6 +14,7 @@
     script.dataset.googleAds = 'true';
     document.head.appendChild(script);
   }
+  loadGoogleAds(); // load on page view so gclid is stored and the tag is ready before a tap
 
   document.querySelectorAll('[data-menu]').forEach(function (navigation) {
     if (!navigation.querySelector('a[href="/stats.html"]')) {
@@ -259,6 +260,7 @@
       send_to: sendTo,
       value: 1.0,
       currency: 'THB',
+      transport_type: 'beacon',
       event_callback: navigate,
       event_timeout: 800
     });
