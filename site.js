@@ -100,7 +100,7 @@
   });
 
   // Tuck the floating LINE/phone buttons while the hero's own LINE/phone buttons are visible.
-  const heroActions = document.querySelector('.aerial .actions');
+  const heroActions = document.querySelector('.aerial .actions, .page-hero .actions');
   const floating = document.querySelector('.floating-contact');
   if (heroActions && floating && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
