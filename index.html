@@ -229,6 +229,50 @@
       </div>
     </section>
 
+    <section class="section jobs-section" aria-labelledby="real-jobs-title">
+      <style>
+        .jobs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        @media (min-width: 900px) {
+          .jobs-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        .jobs-item { margin: 0; }
+        .jobs-item img {
+          display: block;
+          width: 100%;
+          height: auto;
+          aspect-ratio: 4 / 3;
+          object-fit: cover;
+          border-radius: 12px;
+        }
+        .jobs-video {
+          display: block;
+          margin: 16px auto 0;
+          width: 100%;
+          max-width: 360px;
+          height: auto;
+          border-radius: 12px;
+          background: #000;
+        }
+        .jobs-section .actions { margin-top: 16px; }
+      </style>
+      <div class="container">
+        <div class="section-head">
+          <h2 id="real-jobs-title">ผลงานจริงล่าสุดจากหน้างาน</h2>
+          <p class="section-intro">รูปและวิดีโอจากงานซ่อมหลังคาจริงของทีมช่างเด่น ส่งรูปหลังคามาทาง LINE ประเมินเบื้องต้นให้ฟรี</p>
+        </div>
+        <div class="jobs-grid">
+          <figure class="jobs-item"><img src="/assets/jobs-20261220/den-job-1.jpg" alt="งานซ่อมหลังคาจริงของทีมช่างเด่น ภาพที่ 1" loading="lazy" decoding="async" width="1200" height="900"></figure>
+          <figure class="jobs-item"><img src="/assets/jobs-20261220/den-job-2.jpg" alt="งานซ่อมหลังคาจริงของทีมช่างเด่น ภาพที่ 2" loading="lazy" decoding="async" width="1200" height="900"></figure>
+          <figure class="jobs-item"><img src="/assets/jobs-20261220/den-job-3.jpg" alt="งานซ่อมหลังคาจริงของทีมช่างเด่น ภาพที่ 3" loading="lazy" decoding="async" width="1200" height="900"></figure>
+          <figure class="jobs-item"><img src="/assets/jobs-20261220/den-job-4.jpg" alt="งานซ่อมหลังคาจริงของทีมช่างเด่น ภาพที่ 4" loading="lazy" decoding="async" width="1200" height="900"></figure>
+        </div>
+        <video class="jobs-video" controls playsinline preload="none" poster="/assets/jobs-20261220/den-job-video-poster.jpg" width="406" height="720">
+          <source src="/assets/jobs-20261220/den-job-video.mp4" type="video/mp4">
+        </video>
+        <div class="actions"><a class="button outline" href="https://line.me/ti/p/~den432524" target="_blank" rel="noopener">ส่งรูปหลังคาให้ประเมินฟรี</a></div>
+      </div>
+    </section>
+
     <section class="section soft">
       <div class="container faq">
         <div class="section-head"><h2>คำถามก่อนนัดประเมินงานพ่นสีหลังคาและซ่อมหลังคารั่ว</h2></div>
